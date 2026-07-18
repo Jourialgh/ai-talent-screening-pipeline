@@ -1,0 +1,395 @@
+{
+  "name": "CV Scanner & Evaluation Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c988802e-ff9c-4bba-997f-68146499b801",
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b2be5934-3e3d-4ad5-9495-2cd7a951c8e3",
+      "name": "Webhook",
+      "webhookId": "c988802e-ff9c-4bba-997f-68146499b801"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.data.fields[4].value[0].url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0c9d3dff-692a-45a9-82e8-c34d0168b67d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "88260d21-14a0-41d6-a25d-a897f9ab906e",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo",
+          "mode": "list",
+          "cachedResultName": "Recruitment Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Active Roles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Job Title",
+              "lookupValue": "={{ $('Webhook').item.json.body.data.fields[3].options.find(opt => opt.id === $('Webhook').item.json.body.data.fields[3].value[0]).text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "6a7ed50b-7965-4e17-85de-edab098aa4fa",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MJR7axeUxOQhkjDg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert HR Recruitment Screening Assistant. Your job is to compare an applicant's extracted resume text against a dynamically fetched Job Description rubric.\n\nCandidate's Resume Text:\n{{ $('Extract from File').item.json.text }}\n\nRequired Job Description:\n{{ $('Get row(s) in sheet').item.json['Job Description'] }}\n\nAnalyze the candidate's technical skills, git projects, and core experience. Output a structured JSON or clear summary containing:\n1. Core Stack Match Score (0-100%)\n2. Definite Strengths\n3. Critical Gaps/Missing Skills\n4. Recommended Screening Decision (Proceed to Interview / Reject)\n5. 3 Custom Interview Questions tailored to their specific experience gaps.\n\n...\nRequired Job Description:\n{{ $('Get row(s) in sheet').item.json['Job Description'] }}\n\n[TOOL USAGE INSTRUCTION]: If the candidate lists an unfamiliar software tool, an obscure GitHub tech stack, or a startup company you cannot verify, use your search tools to look them up before determining the final Match Score.\n\nDo not include a markdown backtick JSON block at the end of your response. Only output the numbered markdown analysis sections.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        960,
+        0
+      ],
+      "id": "09799881-62fb-4f56-ba30-07f27a4dcb01",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        224
+      ],
+      "id": "b2ab297a-dd83-4c9f-a675-ad967a410df7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q4s7H94WAs1DUBQ8",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo",
+          "mode": "list",
+          "cachedResultName": "Recruitment Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 610123891,
+          "mode": "list",
+          "cachedResultName": "Screening Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo/edit#gid=610123891"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Webhook').item.json.body.data.fields[0].value }}",
+            "Email": "={{ $('Webhook').item.json.body.data.fields[1].value }}",
+            "Role": "={{ $('Webhook').item.json.body.data.fields[3].options.find(opt => opt.id === $('Webhook').item.json.body.data.fields[3].value[0]).text }}",
+            "Full AI Analysis": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full AI Analysis",
+              "displayName": "Full AI Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        0
+      ],
+      "id": "ebb25291-8289-43d2-a6eb-77bfd83fe44b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MJR7axeUxOQhkjDg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "jouriemad17@gmail.com",
+        "subject": "=🚨 New Candidate Screening Report: {{ $('Webhook').item.json.body.data.fields[3].options.find(opt => opt.id === $('Webhook').item.json.body.data.fields[3].value[0]).text }} Match",
+        "message": "=<p>Hi HR Team,</p>\n\n<p>A new application has been submitted and automatically evaluated.</p>\n\n<h3>📋 Candidate Summary</h3>\n<ul>\n  <li><strong>Candidate Name:</strong> {{ $('Webhook').item.json.body.data.fields[0].value }}</li>\n  <li><strong>Applied For:</strong> {{ $('Webhook').item.json.body.data.fields[3].options.find(opt => opt.id === $('Webhook').item.json.body.data.fields[3].value[0]).text }}</li>\n</ul>\n\n<p>The complete AI screening analysis, score breakdown, and custom interview questions have been logged automatically.</p>\n\n<p>👉 <strong><a href=\"https://docs.google.com/spreadsheets/d/1AkzIn8g3yE-yWJMixEl6_JnsSdrZJjsbMGSawPSdigo/edit?usp=sharing\" target=\"_blank\">Click here to view the Screening Results Spreadsheet</a></strong></p>\n\n<br>\n<hr>\n<p><small><em>This notification was sent automatically via n8n.</em></small></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        0
+      ],
+      "id": "6a5a987a-7a74-4ee0-9cf3-df46c0b7ccd0",
+      "name": "Send a message",
+      "webhookId": "a31bcf20-7808-4dda-ae68-a9577e75f67e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UZuaXVirscahx7Gz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "hr_screening_session"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1040,
+        224
+      ],
+      "id": "53b23368-cdea-47f5-85bd-5672bbd16759",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        224
+      ],
+      "id": "35803acf-3aa2-4860-9516-ab4aad86dbe5",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "VvwKJa7IotHmORki",
+          "name": "SerpApi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3f200337-b7a7-4a0f-9ca7-95d160760a51",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67ec1c5f498c879e721fc1e357ba16f51f7bfa46cb44872e1146e926ef928f51"
+  },
+  "nodeGroups": [],
+  "id": "hBiayu4qdS7SmDZ8",
+  "tags": []
+}
