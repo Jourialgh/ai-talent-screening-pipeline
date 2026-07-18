@@ -17,13 +17,13 @@ An automated, end-to-end software pipeline that intercepts candidate submissions
 ## 🏛️ System Architecture
 
 The workflow runs 24/7 on an event-driven orchestration layer:
-1. **Intake:** A webhook listener intercepts live candidate form data and retrieves secure PDF download links.
-2. **Data Extraction:** Downloads raw binary data via an HTTP stream and parses unstructured PDF formatting into clean string buffers.
-3. **Contextual Enrichment:** Queries a Google Sheets relational database to pull the specific job description and tech-stack requirements for the applied role.
-4. **Agentic Evaluation:** Passes data to an AI Agent powered by **Google Gemini** utilizing:
+* **Intake:** A webhook listener intercepts live candidate form data and retrieves secure PDF download links.
+* **Data Extraction:** Downloads raw binary data via an HTTP stream and parses unstructured PDF formatting into clean string buffers.
+* **Contextual Enrichment:** Queries a Google Sheets relational database to pull the specific job description and tech-stack requirements for the applied role.
+*   **Agentic Evaluation:** Passes data to an AI Agent powered by **Google Gemini** utilizing:
    * **Simple Memory:** Session tracking to maintain context across execution run windows.
    * **SerpAPI / Google Search Tool:** Dynamic runtime web queries to verify obscure frameworks or candidate project backgrounds on the fly.
-5. **Data Logging & Notification:** Appends deep markdown screening analyses into a centralized Google Sheet and dispatches notification link to the HR team via Gmail.
+* **Data Logging & Notification:** Appends deep markdown screening analyses into a centralized Google Sheet and dispatches notification link to the HR team via Gmail.
 
 ---
 
